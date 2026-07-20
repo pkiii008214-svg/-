@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘은 뭐 먹지?</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#ffe9c7;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.wrap{text-align:center}
+canvas{border-radius:50%;background:#fff;box-shadow:0 0 20px rgba(0,0,0,.2)}
+#pointer{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:40px solid #e53935;margin:0 auto -8px}
+button{margin-top:20px;padding:14px 28px;border:none;border-radius:30px;background:#ff6b6b;color:#fff;font-size:20px;cursor:pointer}
+#result{margin-top:20px;font-size:28px;font-weight:bold}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>🍽️ 오늘은 뭐 먹지?</h1>
+<div id="pointer"></div>
+<canvas id="wheel" width="600" height="600"></canvas><br>
+<button onclick="spin()">🎲 돌리기</button>
+<div id="result"></div>
+</div>
+<script>
+const foods=["치킨","피자","햄버거","떡볶이","김밥","라면","짜장면","짬뽕","탕수육","초밥","돈까스","제육볶음","불고기","삼겹살","갈비","쌀국수","파스타","스테이크","샌드위치","샐러드","마라탕","마라샹궈","족발","보쌈","닭갈비","곱창","순대국","감자탕","부대찌개","칼국수"];
+const colors=foods.map((_,i)=>`hsl(${i*12},80%,65%)`);
+const c=document.getElementById("wheel"),ctx=c.getContext("2d");
+const R=300,arc=Math.PI*2/foods.length;
+function draw(){
+ for(let i=0;i<foods.length;i++){
+  ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R,i*arc,(i+1)*arc);ctx.fillStyle=colors[i];ctx.fill();
+  ctx.save();ctx.translate(R,R);ctx.rotate(i*arc+arc/2);
+  ctx.fillStyle="#222";ctx.font="16px sans-serif";ctx.textAlign="right";
+  ctx.fillText(foods[i],280,6);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(R,R,30,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+}
+draw();
+let rot=0,busy=false;
+function spin(){
+ if(busy)return;busy=true;
+ const win=Math.floor(Math.random()*foods.length);
+ const deg=360/foods.length;
+ rot+=360*6+(360-(win*deg+deg/2));
+ c.style.transition="transform 5s cubic-bezier(.17,.67,.17,1)";
+ c.style.transform=`rotate(${rot}deg)`;
+ setTimeout(()=>{
+  result.innerHTML=`🎉 <span style="color:#e53935">${foods[win]}</span>`;
+  confetti({particleCount:180,spread:120,origin:{y:.6}});
+  busy=false;
+ },5000);
+}
+</script>
+</body></html>
